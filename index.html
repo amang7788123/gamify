@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LevelUp Life — Gamify Your Grind</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080810;
+  --bg2: #0e0e1a;
+  --bg3: #13131f;
+  --card: #161622;
+  --card2: #1c1c2e;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.12);
+  --text: #f0f0ff;
+  --text2: #8888aa;
+  --text3: #4a4a66;
+  --wealth: #f59e0b;
+  --wealth-dim: rgba(245,158,11,0.12);
+  --code: #a78bfa;
+  --code-dim: rgba(167,139,250,0.12);
+  --phys: #34d399;
+  --phys-dim: rgba(52,211,153,0.12);
+  --mind: #fb7185;
+  --mind-dim: rgba(251,113,133,0.12);
+  --accent: #6366f1;
+  --accent-dim: rgba(99,102,241,0.15);
+  --gold: #fbbf24;
+  --nav-h: 64px;
+  --sidebar-w: 220px;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG noise texture */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  opacity: 0.4;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── LAYOUT ── */
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  left: 0; top: 0; bottom: 0;
+  z-index: 100;
+  padding: 24px 0;
+}
+
+.sidebar-logo {
+  padding: 0 20px 28px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.logo-mark {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, var(--accent), var(--code));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.logo-sub {
+  font-size: 10px;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 2px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 20px;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.18s;
+  border-left: 2px solid transparent;
+  margin: 1px 0;
+  user-select: none;
+}
+.nav-item:hover { color: var(--text); background: var(--bg3); }
+.nav-item.active {
+  color: var(--text);
+  background: var(--accent-dim);
+  border-left-color: var(--accent);
+}
+.nav-icon { font-size: 18px; width: 22px; text-align: center; flex-shrink: 0; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--accent);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 20px 0;
+  border-top: 1px solid var(--border);
+}
+.user-pill {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius-sm);
+  transition: background 0.18s;
+}
+.user-pill:hover { background: var(--bg3); }
+.avatar {
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--code));
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.user-name { font-size: 13px; font-weight: 600; }
+.user-level { font-size: 11px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+/* MAIN CONTENT */
+.main {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  padding: 28px 32px;
+  max-width: calc(100vw - var(--sidebar-w));
+}
+
+/* SCREENS */
+.screen { display: none; animation: fadeIn 0.2s ease; }
+.screen.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── TYPOGRAPHY HELPERS ── */
+.screen-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  margin-bottom: 6px;
+}
+.screen-sub { color: var(--text2); font-size: 13px; margin-bottom: 28px; }
+.section-label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text3);
+  font-family: 'JetBrains Mono', monospace;
+  margin-bottom: 12px;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+.card2 {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+
+/* ── GRIDS ── */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+
+/* ── STAT CARDS ── */
+.stat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s, transform 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); }
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.wealth::before { background: var(--wealth); }
+.stat-card.code::before   { background: var(--code); }
+.stat-card.phys::before   { background: var(--phys); }
+.stat-card.mind::before   { background: var(--mind); }
+
+.stat-card.wealth { border-color: rgba(245,158,11,0.2); }
+.stat-card.code   { border-color: rgba(167,139,250,0.2); }
+.stat-card.phys   { border-color: rgba(52,211,153,0.2); }
+.stat-card.mind   { border-color: rgba(251,113,133,0.2); }
+
+.stat-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.stat-icon { font-size: 22px; }
+.stat-category { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text2); }
+.level-badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  font-weight: 500;
+  padding: 2px 7px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+}
+.stat-xp { font-family: 'Rajdhani', sans-serif; font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 4px; }
+.stat-today { font-size: 12px; color: var(--text2); margin-bottom: 14px; }
+.stat-today span { font-weight: 600; }
+
+/* XP Bars */
+.xp-bar-bg { background: var(--bg); border-radius: 99px; height: 5px; overflow: hidden; }
+.xp-bar-fill { height: 100%; border-radius: 99px; transition: width 0.6s cubic-bezier(0.4,0,0.2,1); }
+.wealth .xp-bar-fill { background: var(--wealth); }
+.code   .xp-bar-fill { background: var(--code); }
+.phys   .xp-bar-fill { background: var(--phys); }
+.mind   .xp-bar-fill { background: var(--mind); }
+.xp-bar-label { display: flex; justify-content: space-between; font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; margin-top: 5px; }
+
+/* ── HERO HEADER (Overview) ── */
+.hero-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero-header::after {
+  content: '';
+  position: absolute;
+  right: -40px; top: -40px;
+  width: 180px; height: 180px;
+  background: radial-gradient(circle, rgba(99,102,241,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-greeting { font-family: 'Rajdhani', sans-serif; font-size: 13px; font-weight: 500; color: var(--text2); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 4px; }
+.hero-name { font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 700; line-height: 1; }
+.hero-day { font-size: 12px; color: var(--text2); margin-top: 6px; font-family: 'JetBrains Mono', monospace; }
+.hero-xp-block { text-align: right; }
+.hero-xp-num { font-family: 'Rajdhani', sans-serif; font-size: 44px; font-weight: 700; line-height: 1; background: linear-gradient(135deg, var(--gold), var(--wealth)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-xp-label { font-size: 11px; color: var(--text2); letter-spacing: 0.08em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+/* ── STREAK CALENDAR ── */
+.streak-section { margin-bottom: 24px; }
+.streak-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.streak-flame { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; }
+.streak-days-row { display: flex; gap: 8px; }
+.streak-day {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.streak-day-label { font-size: 10px; color: var(--text3); font-family: 'JetBrains Mono', monospace; text-transform: uppercase; }
+.streak-dot {
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  transition: all 0.2s;
+}
+.streak-dot.done { background: var(--accent-dim); border-color: var(--accent); color: var(--accent); }
+.streak-dot.missed { background: transparent; border-color: var(--border); color: var(--text3); }
+.streak-dot.today { border-color: var(--gold); box-shadow: 0 0 10px rgba(251,191,36,0.3); }
+.streak-dot.today.done { background: rgba(251,191,36,0.15); border-color: var(--gold); color: var(--gold); }
+
+/* ── PROGRESS SECTION ── */
+.progress-section { margin-bottom: 24px; }
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+  transition: background 0.15s;
+  padding-left: 2px; padding-right: 2px;
+}
+.progress-row:hover { opacity: 0.8; }
+.progress-row:last-child { border-bottom: none; }
+.prog-icon { font-size: 16px; width: 22px; flex-shrink: 0; text-align: center; }
+.prog-label { font-size: 13px; font-weight: 500; width: 80px; flex-shrink: 0; }
+.prog-bar-wrap { flex: 1; }
+.prog-count { font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace; width: 50px; text-align: right; flex-shrink: 0; }
+.complete-check { color: #22c55e; font-size: 14px; flex-shrink: 0; }
+
+/* ── QUICK STATS ── */
+.quick-stats { display: flex; gap: 10px; margin-bottom: 24px; }
+.qs-pill {
+  flex: 1;
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: center;
+}
+.qs-num { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; }
+.qs-label { font-size: 10px; color: var(--text2); letter-spacing: 0.06em; text-transform: uppercase; font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+
+/* ── QUESTS TAB ── */
+.quest-filter { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: 'Space Grotesk', sans-serif;
+  transition: all 0.15s;
+}
+.filter-btn:hover { color: var(--text); border-color: var(--border2); }
+.filter-btn.active { background: var(--accent); border-color: var(--accent); color: white; }
+.filter-btn.active.wealth { background: var(--wealth); border-color: var(--wealth); color: #000; }
+.filter-btn.active.code { background: var(--code); border-color: var(--code); }
+.filter-btn.active.phys { background: var(--phys); border-color: var(--phys); color: #000; }
+.filter-btn.active.mind { background: var(--mind); border-color: var(--mind); }
+
+.quest-section { margin-bottom: 24px; }
+.quest-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--card2);
+  border: 1px solid var(--border);
+}
+.quest-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.quest-section-meta { font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+.quest-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.18s;
+  position: relative;
+  overflow: hidden;
+  user-select: none;
+}
+.quest-card:hover { border-color: var(--border2); transform: translateX(2px); }
+.quest-card.done { opacity: 0.5; }
+.quest-card.done .quest-title { text-decoration: line-through; }
+
+.quest-check {
+  width: 22px; height: 22px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px;
+  flex-shrink: 0;
+  transition: all 0.2s;
+}
+.quest-card.done .quest-check { background: #22c55e; border-color: #22c55e; }
+
+.quest-content { flex: 1; }
+.quest-title { font-size: 14px; font-weight: 500; margin-bottom: 2px; }
+.quest-tip { font-size: 11px; color: var(--text2); }
+.quest-xp {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.quest-card.done .quest-xp { background: rgba(34,197,94,0.1); border-color: rgba(34,197,94,0.3); color: #22c55e; }
+
+.boss-quest {
+  background: linear-gradient(135deg, rgba(251,191,36,0.06), rgba(245,158,11,0.03));
+  border: 1px solid rgba(251,191,36,0.3);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.boss-label { font-family: 'Rajdhani', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.boss-title { font-size: 14px; font-weight: 500; }
+.boss-xp { font-family: 'JetBrains Mono', monospace; font-size: 18px; font-weight: 700; color: var(--gold); flex-shrink: 0; }
+
+/* Reset timer */
+.reset-bar {
+  background: var(--card2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.reset-label { font-size: 12px; color: var(--text2); }
+.reset-timer { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 500; color: var(--accent); }
+
+/* ── MINDSET TAB ── */
+.affirmation-card {
+  background: linear-gradient(135deg, var(--accent-dim), rgba(167,139,250,0.08));
+  border: 1px solid rgba(99,102,241,0.3);
+  border-radius: var(--radius);
+  padding: 28px;
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.affirmation-card::before {
+  content: '"';
+  position: absolute;
+  top: -10px; left: 16px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 100px;
+  color: rgba(99,102,241,0.15);
+  line-height: 1;
+}
+.affirmation-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  position: relative;
+  z-index: 1;
+  margin-bottom: 12px;
+}
+.affirmation-source { font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace; }
+
+.mindset-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.mindset-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: background 0.15s;
+  user-select: none;
+}
+.mindset-header:hover { background: var(--bg3); }
+.mindset-header-left { display: flex; align-items: center; gap: 12px; }
+.mindset-icon-wrap {
+  width: 36px; height: 36px;
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  background: var(--accent-dim);
+  flex-shrink: 0;
+}
+.mindset-title { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.mindset-tagline { font-size: 11px; color: var(--text2); }
+.mindset-chevron { color: var(--text3); font-size: 16px; transition: transform 0.2s; }
+.mindset-card.open .mindset-chevron { transform: rotate(180deg); }
+.mindset-body {
+  padding: 0 18px;
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.mindset-card.open .mindset-body { max-height: 500px; padding: 0 18px 18px; }
+.mindset-body p { font-size: 13px; color: var(--text2); line-height: 1.7; margin-bottom: 10px; }
+.mindset-body p:last-child { margin-bottom: 0; }
+.mindset-body strong { color: var(--text); font-weight: 600; }
+
+/* Pomodoro */
+.pomodoro-btn {
+  width: 100%;
+  padding: 14px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(99,102,241,0.4);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: all 0.18s;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.pomodoro-btn:hover { background: rgba(99,102,241,0.25); transform: translateY(-1px); }
+
+/* ── TOOLS TAB ── */
+.tools-category { margin-bottom: 28px; }
+.tools-cat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.tools-cat-icon { font-size: 20px; }
+.tools-cat-title { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+
+.tool-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+
+.tool-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  transition: all 0.18s;
+  text-decoration: none;
+  color: var(--text);
+  display: block;
+}
+.tool-card:hover { border-color: var(--border2); transform: translateY(-2px); background: var(--card2); }
+.tool-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.tool-name { font-size: 14px; font-weight: 600; }
+.tool-type-badge {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 99px;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  color: var(--text2);
+  white-space: nowrap;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tool-desc { font-size: 12px; color: var(--text2); line-height: 1.5; }
+.tool-link { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--accent); margin-top: 8px; font-family: 'JetBrains Mono', monospace; }
+
+/* ── SETTINGS ── */
+.settings-section { margin-bottom: 28px; }
+.settings-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 14px; color: var(--text2); }
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  margin-bottom: 8px;
+}
+.settings-row-label { font-size: 13px; font-weight: 500; }
+.settings-row-sub { font-size: 11px; color: var(--text2); margin-top: 2px; }
+.settings-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  padding: 6px 10px;
+  width: 80px;
+  text-align: center;
+}
+.settings-input:focus { outline: none; border-color: var(--accent); }
+.settings-btn {
+  padding: 8px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.settings-btn:hover { background: var(--card2); }
+.settings-btn.danger { border-color: rgba(251,113,133,0.4); color: var(--mind); }
+.settings-btn.danger:hover { background: rgba(251,113,133,0.1); }
+.settings-btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+.settings-btn.primary:hover { opacity: 0.85; }
+
+.name-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  padding: 8px 12px;
+  flex: 1;
+  max-width: 220px;
+}
+.name-input:focus { outline: none; border-color: var(--accent); }
+
+/* ── TOAST ── */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.toast {
+  background: var(--card2);
+  border: 1px solid var(--border2);
+  border-radius: 99px;
+  padding: 10px 20px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes toastOut { from { opacity: 1; } to { opacity: 0; } }
+
+/* ── LEVEL UP OVERLAY ── */
+.levelup-overlay {
+  position: fixed; inset: 0;
+  background: rgba(8,8,16,0.9);
+  z-index: 9998;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  animation: lvlIn 0.2s ease;
+  pointer-events: none;
+}
+.levelup-overlay.out { animation: lvlOut 0.3s ease forwards; }
+@keyframes lvlIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes lvlOut { from { opacity: 1; } to { opacity: 0; } }
+.levelup-text {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: linear-gradient(135deg, var(--gold), var(--wealth));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: lvlPulse 0.4s ease;
+}
+.levelup-sub { font-size: 18px; color: var(--text2); margin-top: 8px; font-family: 'JetBrains Mono', monospace; }
+@keyframes lvlPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* ── POMODORO MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(8,8,16,0.85);
+  z-index: 9997;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal {
+  background: var(--card);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 32px;
+  width: 100%;
+  max-width: 380px;
+  text-align: center;
+}
+.modal-title { font-family: 'Rajdhani', sans-serif; font-size: 22px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 4px; }
+.modal-sub { font-size: 12px; color: var(--text2); font-family: 'JetBrains Mono', monospace; margin-bottom: 28px; }
+.pomodoro-display {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 68px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  margin-bottom: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--code));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.pomodoro-task-input {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  padding: 10px 14px;
+  width: 100%;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.pomodoro-task-input:focus { outline: none; border-color: var(--accent); }
+.pomo-btns { display: flex; gap: 10px; }
+.pomo-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pomo-btn.start { background: var(--accent); border-color: var(--accent); color: white; }
+.pomo-btn.start:hover { opacity: 0.85; }
+.pomo-btn.cancel:hover { background: var(--bg3); }
+
+/* ── ACHIEVEMENTS ── */
+.achievement-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; margin-top: 12px; }
+.achievement-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  text-align: center;
+  transition: all 0.18s;
+}
+.achievement-card.locked { opacity: 0.35; }
+.achievement-card.unlocked { border-color: rgba(251,191,36,0.3); }
+.achievement-icon { font-size: 28px; margin-bottom: 8px; }
+.achievement-name { font-size: 12px; font-weight: 600; margin-bottom: 3px; }
+.achievement-desc { font-size: 10px; color: var(--text2); }
+
+/* ── MOBILE NAV ── */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: var(--bg2);
+  border-top: 1px solid var(--border);
+  height: var(--nav-h);
+  z-index: 100;
+  padding: 0 8px;
+  align-items: center;
+  justify-content: space-around;
+}
+.bnav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 12px;
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 10px;
+  font-weight: 500;
+  transition: color 0.15s;
+  border-radius: var(--radius-sm);
+  user-select: none;
+  letter-spacing: 0.04em;
+}
+.bnav-item.active { color: var(--accent); }
+.bnav-icon { font-size: 20px; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .sidebar { display: none; }
+  .bottom-nav { display: flex; }
+  .main { margin-left: 0; padding: 16px 16px calc(var(--nav-h) + 16px); max-width: 100vw; }
+  .grid4 { grid-template-columns: 1fr 1fr; }
+  .grid3 { grid-template-columns: 1fr 1fr; }
+  .hero-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .hero-xp-block { text-align: left; }
+  .tool-grid { grid-template-columns: 1fr; }
+  .quick-stats { flex-wrap: wrap; }
+  .quick-stats .qs-pill { min-width: calc(50% - 5px); }
+  .achievement-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+/* ── ADD QUEST MODAL ── */
+.add-quest-fab {
+  position: fixed;
+  bottom: 88px;
+  right: 24px;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: none;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 4px 20px rgba(99,102,241,0.4);
+  z-index: 200;
+  transition: all 0.18s;
+}
+.add-quest-fab:hover { transform: scale(1.1); background: #5557e8; }
+@media (min-width: 769px) {
+  .add-quest-fab { bottom: 24px; }
+}
+
+select {
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--text);
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+select:focus { outline: none; border-color: var(--accent); }
+
+/* ── XP FLOAT ANIMATION ── */
+.xp-float {
+  position: fixed;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #22c55e;
+  pointer-events: none;
+  z-index: 9999;
+  animation: xpFloat 1.2s ease forwards;
+}
+@keyframes xpFloat {
+  0%   { opacity: 1; transform: translateY(0) scale(1); }
+  60%  { opacity: 1; transform: translateY(-40px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.9); }
+}
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- SIDEBAR (Desktop) -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">⚡ LevelUp Life</div>
+      <div class="logo-sub">// gamify your grind</div>
+    </div>
+    <div class="nav-item active" onclick="showScreen('overview')">
+      <span class="nav-icon">🏠</span> Overview
+    </div>
+    <div class="nav-item" onclick="showScreen('quests')">
+      <span class="nav-icon">⚔️</span> Daily Quests
+      <span class="nav-badge" id="quests-remaining-badge">20</span>
+    </div>
+    <div class="nav-item" onclick="showScreen('mindset')">
+      <span class="nav-icon">🧠</span> Mindset
+    </div>
+    <div class="nav-item" onclick="showScreen('tools')">
+      <span class="nav-icon">🛠️</span> Tools
+    </div>
+    <div class="nav-item" onclick="showScreen('achievements')">
+      <span class="nav-icon">🏆</span> Achievements
+    </div>
+    <div class="nav-item" onclick="showScreen('settings')">
+      <span class="nav-icon">⚙️</span> Settings
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-pill" onclick="showScreen('settings')">
+        <div class="avatar" id="sidebar-avatar">🔥</div>
+        <div>
+          <div class="user-name" id="sidebar-name">Warrior</div>
+          <div class="user-level" id="sidebar-level">Loading...</div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- ══ OVERVIEW ══ -->
+    <div id="screen-overview" class="screen active">
+      <div class="hero-header">
+        <div>
+          <div class="hero-greeting" id="greeting">Good morning,</div>
+          <div class="hero-name" id="hero-name">Warrior</div>
+          <div class="hero-day" id="hero-day">Day 1 of your journey</div>
+        </div>
+        <div class="hero-xp-block">
+          <div class="hero-xp-num" id="hero-today-xp">0</div>
+          <div class="hero-xp-label">XP earned today</div>
+        </div>
+      </div>
+
+      <div class="grid4" style="margin-bottom:24px;" id="stat-cards">
+        <!-- filled by JS -->
+      </div>
+
+      <div class="streak-section">
+        <div class="section-label">🔥 Streak Calendar</div>
+        <div class="card">
+          <div class="streak-header">
+            <div class="streak-flame" id="streak-display">🔥 0 Days</div>
+            <div style="font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;" id="best-streak-label">Best: 0</div>
+          </div>
+          <div class="streak-days-row" id="streak-calendar"></div>
+        </div>
+      </div>
+
+      <div class="progress-section">
+        <div class="section-label">Today's Grind</div>
+        <div class="card">
+          <div id="today-progress-rows"></div>
+        </div>
+      </div>
+
+      <div class="quick-stats">
+        <div class="qs-pill">
+          <div class="qs-num" id="qs-total-xp">0</div>
+          <div class="qs-label">Total XP</div>
+        </div>
+        <div class="qs-pill">
+          <div class="qs-num" id="qs-best-streak">0</div>
+          <div class="qs-label">Best Streak</div>
+        </div>
+        <div class="qs-pill">
+          <div class="qs-num" id="qs-quests-done">0</div>
+          <div class="qs-label">Quests Done</div>
+        </div>
+        <div class="qs-pill">
+          <div class="qs-num" id="qs-pomodoros">0</div>
+          <div class="qs-label">Pomodoros</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ QUESTS ══ -->
+    <div id="screen-quests" class="screen">
+      <div class="screen-title">⚔️ Daily Quest Board</div>
+      <div class="screen-sub" id="quests-date-sub">Today's missions reset at midnight</div>
+
+      <div class="reset-bar">
+        <div class="reset-label">📅 <span id="quest-date"></span></div>
+        <div class="reset-timer">Resets in <span id="reset-countdown">--:--:--</span></div>
+      </div>
+
+      <div class="boss-quest" id="boss-quest-card">
+        <div>
+          <div class="boss-label">⭐ Boss Quest</div>
+          <div class="boss-title">Complete ALL 20 daily quests today</div>
+          <div style="font-size:11px;color:var(--text2);margin-top:3px;">"Full clear = Legend status. Can you do it?"</div>
+        </div>
+        <div class="boss-xp">+100 XP</div>
+      </div>
+
+      <div class="quest-filter">
+        <button class="filter-btn active" onclick="filterQuests('all',this)">All</button>
+        <button class="filter-btn" onclick="filterQuests('wealth',this)">💰 Wealth</button>
+        <button class="filter-btn" onclick="filterQuests('code',this)">💻 Code</button>
+        <button class="filter-btn" onclick="filterQuests('phys',this)">🏋️ Physique</button>
+        <button class="filter-btn" onclick="filterQuests('mind',this)">🧠 Mind</button>
+      </div>
+
+      <div id="quest-list"></div>
+    </div>
+
+    <!-- ══ MINDSET ══ -->
+    <div id="screen-mindset" class="screen">
+      <div class="screen-title">🧠 Mental OS</div>
+      <div class="screen-sub">Your daily mental reprogramming module</div>
+
+      <div class="affirmation-card">
+        <div class="affirmation-text" id="daily-affirmation"></div>
+        <div class="affirmation-source">— Today's mantra</div>
+      </div>
+
+      <div class="section-label" style="margin-bottom:12px;">The 5 Core Mental Laws</div>
+      <div id="mindset-cards"></div>
+
+      <button class="pomodoro-btn" onclick="openPomodoro()">
+        🎯 Enter Focus Mode — 25 min Pomodoro
+      </button>
+    </div>
+
+    <!-- ══ TOOLS ══ -->
+    <div id="screen-tools" class="screen">
+      <div class="screen-title">🛠️ Arsenal</div>
+      <div class="screen-sub">Curated tools and resources for each pillar</div>
+      <div id="tools-content"></div>
+    </div>
+
+    <!-- ══ ACHIEVEMENTS ══ -->
+    <div id="screen-achievements" class="screen">
+      <div class="screen-title">🏆 Achievements</div>
+      <div class="screen-sub">Your earned badges and milestones</div>
+      <div id="achievements-content"></div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div id="screen-settings" class="screen">
+      <div class="screen-title">⚙️ Settings</div>
+      <div class="screen-sub">Customize your journey</div>
+
+      <div class="settings-section">
+        <div class="settings-title">Profile</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Your Name</div>
+            <div class="settings-row-sub">Shows in the greeting and sidebar</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input class="name-input" id="name-input" type="text" placeholder="Enter name..." maxlength="20">
+            <button class="settings-btn primary" onclick="saveName()">Save</button>
+          </div>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Avatar Emoji</div>
+            <div class="settings-row-sub">Pick your character icon</div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:200px;justify-content:flex-end;">
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('🔥')" title="Fire">🔥</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('⚡')" title="Lightning">⚡</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('🦁')" title="Lion">🦁</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('🐉')" title="Dragon">🐉</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('🧠')" title="Brain">🧠</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('💎')" title="Diamond">💎</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('🚀')" title="Rocket">🚀</span>
+            <span style="font-size:22px;cursor:pointer;" onclick="setAvatar('👑')" title="Crown">👑</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Daily Goals</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Daily Protein Goal</div>
+            <div class="settings-row-sub">In grams (0.8–1g per lb bodyweight)</div>
+          </div>
+          <input class="settings-input" id="goal-protein" type="number" min="50" max="300" onchange="saveGoals()">
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Daily Water Goal</div>
+            <div class="settings-row-sub">In liters</div>
+          </div>
+          <input class="settings-input" id="goal-water" type="number" min="1" max="6" step="0.5" onchange="saveGoals()">
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Sleep Goal</div>
+            <div class="settings-row-sub">Target hours per night</div>
+          </div>
+          <input class="settings-input" id="goal-sleep" type="number" min="5" max="10" onchange="saveGoals()">
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Pomodoro Length</div>
+            <div class="settings-row-sub">Focus session in minutes</div>
+          </div>
+          <input class="settings-input" id="goal-focus" type="number" min="15" max="60" onchange="saveGoals()">
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">Data</div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Export Progress</div>
+            <div class="settings-row-sub">Download your data as JSON backup</div>
+          </div>
+          <button class="settings-btn" onclick="exportData()">📤 Export</button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Import Backup</div>
+            <div class="settings-row-sub">Restore from a JSON backup file</div>
+          </div>
+          <button class="settings-btn" onclick="document.getElementById('import-file').click()">📥 Import</button>
+          <input type="file" id="import-file" accept=".json" style="display:none" onchange="importData(event)">
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Reset Today's Quests</div>
+            <div class="settings-row-sub">Keeps all XP, only resets today's checkmarks</div>
+          </div>
+          <button class="settings-btn" onclick="resetTodayQuests()">🔄 Reset Today</button>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-row-label">Wipe All Data</div>
+            <div class="settings-row-sub">Full reset — cannot be undone</div>
+          </div>
+          <button class="settings-btn danger" onclick="wipeAll()">⚠️ Wipe</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-title">App Info</div>
+        <div class="card2" style="font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);line-height:2;">
+          <div>Version: <span style="color:var(--text);">1.0.0</span></div>
+          <div>App opens: <span style="color:var(--text);" id="info-opens">0</span></div>
+          <div>Longest streak: <span style="color:var(--gold);" id="info-best-streak">0</span> days</div>
+          <div>All-time XP: <span style="color:var(--accent);" id="info-total-xp">0</span></div>
+          <div>Quest history: <span style="color:var(--phys);" id="info-quests">0</span> completed</div>
+          <div style="margin-top:8px;color:var(--text3);">Made with ⚡ for your grind</div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- BOTTOM NAV (Mobile) -->
+<nav class="bottom-nav">
+  <div class="bnav-item active" onclick="showScreen('overview')">
+    <span class="bnav-icon">🏠</span><span>Home</span>
+  </div>
+  <div class="bnav-item" onclick="showScreen('quests')">
+    <span class="bnav-icon">⚔️</span><span>Quests</span>
+  </div>
+  <div class="bnav-item" onclick="showScreen('mindset')">
+    <span class="bnav-icon">🧠</span><span>Mindset</span>
+  </div>
+  <div class="bnav-item" onclick="showScreen('tools')">
+    <span class="bnav-icon">🛠️</span><span>Tools</span>
+  </div>
+  <div class="bnav-item" onclick="showScreen('settings')">
+    <span class="bnav-icon">⚙️</span><span>Settings</span>
+  </div>
+</nav>
+
+<!-- FAB: Add Quest -->
+<button class="add-quest-fab" onclick="openAddQuest()" title="Add custom quest">+</button>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- POMODORO MODAL -->
+<div id="pomo-modal" style="display:none;">
+  <div class="modal-overlay">
+    <div class="modal">
+      <div class="modal-title">🎯 Focus Mode</div>
+      <div class="modal-sub" id="pomo-status">Ready to lock in?</div>
+      <div class="pomodoro-display" id="pomo-display">25:00</div>
+      <input class="pomodoro-task-input" id="pomo-task" type="text" placeholder="What are you working on?" maxlength="60">
+      <div class="pomo-btns">
+        <button class="pomo-btn start" id="pomo-start-btn" onclick="togglePomodoro()">▶ Start</button>
+        <button class="pomo-btn cancel" onclick="closePomodoro()">✕ Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD QUEST MODAL -->
+<div id="add-quest-modal" style="display:none;">
+  <div class="modal-overlay">
+    <div class="modal" style="text-align:left;">
+      <div class="modal-title" style="margin-bottom:4px;">+ Custom Quest</div>
+      <div class="modal-sub">Add a personal daily mission</div>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:5px;">Quest name *</div>
+          <input class="pomodoro-task-input" id="cq-title" type="text" placeholder="e.g. Read 10 pages" maxlength="60" style="margin-bottom:0;text-align:left;">
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:5px;">Category *</div>
+          <select id="cq-cat" style="width:100%;padding:9px 12px;">
+            <option value="wealth">💰 Wealth</option>
+            <option value="code">💻 Code</option>
+            <option value="phys">🏋️ Physique</option>
+            <option value="mind">🧠 Mind</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:5px;">XP Reward</div>
+          <select id="cq-xp" style="width:100%;padding:9px 12px;">
+            <option value="10">10 XP</option>
+            <option value="15">15 XP</option>
+            <option value="20" selected>20 XP</option>
+            <option value="25">25 XP</option>
+          </select>
+        </div>
+        <div>
+          <div style="font-size:12px;color:var(--text2);margin-bottom:5px;">Tip / Note</div>
+          <input class="pomodoro-task-input" id="cq-tip" type="text" placeholder="Optional reminder..." maxlength="80" style="margin-bottom:0;text-align:left;">
+        </div>
+      </div>
+      <div class="pomo-btns" style="margin-top:20px;">
+        <button class="pomo-btn start" onclick="addCustomQuest()">+ Add Quest</button>
+        <button class="pomo-btn cancel" onclick="closeAddQuest()">Cancel</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA & CONSTANTS
+// ══════════════════════════════════════════
+const KEY = 'levelup_v1';
+const LEVELS = [0,500,1500,3500,7000,12000,20000,Infinity];
+const LEVEL_NAMES = ['Rookie','Apprentice','Journeyman','Expert','Master','Grandmaster','Legend'];
+
+const CAT_META = {
+  wealth: { icon:'💰', color:'var(--wealth)', label:'Wealth', cls:'wealth' },
+  code:   { icon:'💻', color:'var(--code)',   label:'Code',   cls:'code'   },
+  phys:   { icon:'🏋️', color:'var(--phys)',   label:'Physique', cls:'phys' },
+  mind:   { icon:'🧠', color:'var(--mind)',   label:'Mind',   cls:'mind'   }
+};
+
+const QUESTS = [
+  // Wealth
+  { id:'w1', cat:'wealth', title:'Work on a freelance/side project for 1hr', tip:'One hour of side income work = ₹10k+ extra/month in a year', xp:20 },
+  { id:'w2', cat:'wealth', title:'Track all income and expenses for today', tip:"You can't manage what you don't measure", xp:10 },
+  { id:'w3', cat:'wealth', title:'Learn one financial concept today', tip:'Zerodha Varsity, Ankur Warikoo YouTube, or any finance book', xp:15 },
+  { id:'w4', cat:'wealth', title:'Reach out to 1 potential client or collaborator', tip:'One cold DM a day = 365 new connections a year', xp:25 },
+  { id:'w5', cat:'wealth', title:'Save a fixed amount today — any amount', tip:'Pay yourself first. Then spend the rest.', xp:10 },
+  // Code
+  { id:'c1', cat:'code', title:'Solve 1–2 DSA problems on LeetCode/NeetCode', tip:'Easy → Medium → Hard. Don\'t skip the fundamentals.', xp:25 },
+  { id:'c2', cat:'code', title:'Code on a personal project for 45 minutes', tip:'Consistent output beats occasional genius. Ship something.', xp:20 },
+  { id:'c3', cat:'code', title:'Watch or read 1 educational coding resource', tip:'Traversy Media, CS50, Theo, The Primeagen on YouTube', xp:10 },
+  { id:'c4', cat:'code', title:'Write clean, commented code — review yesterday\'s work', tip:'Code you wrote 24hrs ago is someone else\'s code. Read it.', xp:15 },
+  { id:'c5', cat:'code', title:'Push at least 1 commit to GitHub today', tip:'Your GitHub graph is your public proof of work.', xp:10 },
+  // Physique
+  { id:'p1', cat:'phys', title:'Complete today\'s workout — no skipping', tip:"Show up even on the days you don't feel like it. Especially those.", xp:25 },
+  { id:'p2', cat:'phys', title:'Hit your daily protein goal', tip:'0.8–1g per lb of bodyweight. Muscle is built in the kitchen too.', xp:15 },
+  { id:'p3', cat:'phys', title:'Drink at least 3 liters of water today', tip:'Dehydration kills focus and strength. Simple fix.', xp:10 },
+  { id:'p4', cat:'phys', title:'Sleep 7–8 hours tonight — no compromise', tip:'Sleep is the most anabolic thing you can do. It\'s free.', xp:20 },
+  { id:'p5', cat:'phys', title:'Take a 10-min walk or do mobility/stretching', tip:'Active recovery is recovery. Don\'t skip rest days.', xp:10 },
+  // Mind
+  { id:'m1', cat:'mind', title:'Do 25 minutes of deep, distraction-free work', tip:'Phone in another room. No notifications. Just you and the work.', xp:15 },
+  { id:'m2', cat:'mind', title:'Read 10 pages of a non-fiction book', tip:'Atomic Habits, Deep Work, The Almanack of Naval, Zero to One', xp:15 },
+  { id:'m3', cat:'mind', title:'Write in your journal: wins, skips, tomorrow\'s plan', tip:'5 minutes of reflection compresses a week of learning.', xp:10 },
+  { id:'m4', cat:'mind', title:'Meditate or do breathwork for 10 minutes', tip:'Wim Hof method, box breathing, or just sit quietly.', xp:10 },
+  { id:'m5', cat:'mind', title:'Learn something completely new for 20 minutes', tip:'Curiosity is the engine. Feed it daily.', xp:10 },
+];
+
+const AFFIRMATIONS = [
+  "I am not motivated. I am a machine. Machines don't need motivation. They just run.",
+  "Every rep, every commit, every rupee saved is a vote for the person I'm becoming.",
+  "Stop waiting for the right time. The right time is always right now.",
+  "Hard work is a gift I give to my future self.",
+  "I don't rise to the level of my goals. I fall to the level of my systems.",
+  "Motivation is a spark. Discipline is the fire. I choose fire.",
+  "Today's pain is tomorrow's strength. Both in the gym and at the keyboard.",
+  "I compete only with yesterday's version of me.",
+  "One day or day one. I choose day one — every single day.",
+  "The grind is not the obstacle. The grind IS the path.",
+  "Success is not an event. It's a daily practice.",
+  "I am defined by what I do when no one is watching.",
+  "Every LeetCode problem I solve makes me worth more.",
+  "My body is a project I will never stop improving.",
+  "Reading 10 pages a day = 18 books a year. Compounding works everywhere.",
+  "I don't negotiate with resistance. I show up anyway.",
+  "Every cold start matters. Pros begin before they feel ready.",
+  "My future self is watching every choice I make today.",
+  "Clarity comes from action, not from thinking.",
+  "Small actions done consistently destroy big ambitions done occasionally.",
+  "I am not trying to be perfect. I am trying to be consistent.",
+  "The version of me one year from now will thank me for not quitting today.",
+  "Rich. Fit. Smart. These are not wishes. These are outcomes I earn daily.",
+  "Sleep early. Wake early. Win before the world wakes up.",
+  "I will never be given what I don't demand of myself.",
+  "Two hours of focused work beats eight hours of distraction.",
+  "I don't need to feel good to work hard. Feeling good comes after.",
+  "Every expert was once a beginner who refused to stop.",
+  "The best investment I make today is in my own skills.",
+  "I am building a life that would impress the 10-year-old me."
+];
+
+const MINDSET_CARDS = [
+  {
+    icon: '🎭', title: 'Identity Shift', tagline: 'Be the character, not the wisher.',
+    body: `<p>Stop saying "I want to code." Start saying "I am a developer." Identity precedes behavior — not the other way around.</p>
+<p>Your brain is always trying to act consistently with who it thinks you are. Change the label first. <strong>"I am someone who trains every day."</strong> "I am someone who solves problems for money."</p>
+<p><strong>Action:</strong> Write your new identity in 3 sentences. Read it every morning before you touch your phone. Do this for 30 days straight.</p>`
+  },
+  {
+    icon: '⚙️', title: 'System > Motivation', tagline: 'Build the machine. Let the machine do the work.',
+    body: `<p>Motivation is a feeling. Feelings come and go. <strong>Systems are permanent.</strong></p>
+<p>Design your environment so the hard thing is the default: Put LeetCode as your browser homepage. Put your gym bag by the door the night before. Delete Instagram from your phone (use browser only — adds friction). Set your IDE to open automatically on startup.</p>
+<p>You are not fighting laziness. You are fighting a poorly designed environment. <strong>Fix the environment, not yourself.</strong></p>`
+  },
+  {
+    icon: '🛡️', title: 'Never Miss Twice', tagline: 'One miss is human. Two is a new identity.',
+    body: `<p>You will miss a day. Life happens — illness, travel, emergencies, bad mental health days. That is okay and expected.</p>
+<p><strong>The rule is non-negotiable: NEVER let it become two days in a row.</strong></p>
+<p>One miss is a slip. Two misses is the start of a habit. Three misses and you're a different person. When you miss, don't punish yourself. Just say: "Okay. Tomorrow, no excuses." And mean it.</p>`
+  },
+  {
+    icon: '📈', title: 'Embrace the Suck Phase', tagline: 'Confusion → Frustration → Breakthrough. Don\'t quit at step 2.',
+    body: `<p>Every skill follows the same learning curve: <strong>Confusion → Frustration → Breakthrough → Plateau → Repeat.</strong></p>
+<p>Most people quit at Frustration. That's exactly where the growth lives. The people who succeed are not smarter or more talented. <strong>They just refused to quit during Phase 2.</strong></p>
+<p>Next time you feel frustrated at a hard LeetCode problem, a failed lift, or a client rejection — recognize it. You are in Phase 2. The breakthrough is close.</p>`
+  },
+  {
+    icon: '🏆', title: 'Compete With Yesterday-You', tagline: 'You are the only benchmark that matters.',
+    body: `<p>Comparison with others is a trap. Someone will always be richer, fitter, smarter, and further ahead. <strong>Your only competitor is the version of you from 24 hours ago.</strong></p>
+<p>Did you solve a problem you couldn't solve yesterday? Win. Did you lift a weight you couldn't lift last week? Win. Did you save money you would have spent last month? Win.</p>
+<p>James Clear's math: improve 1% every day for a year. <strong>1.01^365 = 37.78.</strong> You will be 37x better in one year. That's not inspiration. That's compound interest applied to human beings.</p>`
+  }
+];
+
+const TOOLS = [
+  { cat:'wealth', catIcon:'💰', items:[
+    { name:'Zerodha + Coin', type:'Investing', desc:'Best Indian stock broker + mutual fund platform. Start a SIP of even ₹500/month. Just start.', url:'https://zerodha.com' },
+    { name:'Upwork / Toptal / Fiverr', type:'Freelance', desc:'Monetize your skills before you feel "ready". Toptal pays best for tech. Fiverr for quick gigs.', url:'https://upwork.com' },
+    { name:'Ankur Warikoo', type:'Learning', desc:'Best Indian personal finance + career educator. Watch his "Money" playlist. Free and life-changing.', url:'https://youtube.com/@warikoo' },
+    { name:'Zerodha Varsity', type:'Learning', desc:'Best free financial education in India. Learn stocks, options, mutual funds from scratch.', url:'https://zerodha.com/varsity' },
+    { name:'Notion', type:'Productivity', desc:'Build a simple income-expense tracker. Track net worth monthly. Know where every rupee goes.', url:'https://notion.so' },
+  ]},
+  { cat:'code', catIcon:'💻', items:[
+    { name:'NeetCode.io', type:'DSA', desc:'THE best structured DSA roadmap. NeetCode 150 is the standard. Follow it in order.', url:'https://neetcode.io' },
+    { name:'LeetCode', type:'Practice', desc:'Solve at least 1 problem daily. Use the Daily Challenge feature. Track your solve count.', url:'https://leetcode.com' },
+    { name:'The Odin Project', type:'Full-Stack', desc:'Best free full-stack web dev curriculum. Project-based. No hand-holding — real skills.', url:'https://theodinproject.com' },
+    { name:'GitHub', type:'Portfolio', desc:'Commit every single day. Green squares = public proof of work. Future employers will see this.', url:'https://github.com' },
+    { name:'CS50 by Harvard', type:'CS Foundation', desc:'Best CS intro course ever made. Free on edX. If you haven\'t done it, stop everything and do it.', url:'https://cs50.harvard.edu' },
+    { name:'roadmap.sh', type:'Roadmaps', desc:'Visual roadmaps for every dev path — Frontend, Backend, DevOps, Android.', url:'https://roadmap.sh' },
+  ]},
+  { cat:'phys', catIcon:'🏋️', items:[
+    { name:'Hevy App', type:'Workout Logger', desc:'Log every set, track progressive overload. If you\'re not tracking, you\'re not progressing.', url:'https://hevyapp.com' },
+    { name:'MyFitnessPal', type:'Nutrition', desc:'Track macros daily. Hit 0.8–1g protein per lb of bodyweight. Know your numbers.', url:'https://myfitnesspal.com' },
+    { name:'Jeff Nippard', type:'YouTube', desc:'Best evidence-based fitness content. Programs, technique, nutrition — all backed by research.', url:'https://youtube.com/@JeffNippard' },
+    { name:'Huberman Lab', type:'Podcast', desc:'Protocols for sleep, focus, testosterone, and fitness backed by neuroscience.', url:'https://hubermanlab.com' },
+    { name:'Strong App', type:'Workout Logger', desc:'Simple, clean workout tracker with built-in programs. Good for beginners.', url:'https://strong.app' },
+  ]},
+  { cat:'mind', catIcon:'🧠', items:[
+    { name:'Forest App', type:'Focus', desc:'Grow a virtual tree while you work. Close the app = tree dies. Gamified focus.', url:'https://forestapp.cc' },
+    { name:'Anki', type:'Flashcards', desc:'Learn ANYTHING 2x faster with spaced repetition. DSA algorithms, vocab, concepts.', url:'https://apps.ankiweb.net' },
+    { name:'Obsidian', type:'Second Brain', desc:'Build your personal knowledge base. Link all your learnings. Your brain + Obsidian = unstoppable.', url:'https://obsidian.md' },
+    { name:'Wim Hof Method', type:'Breathwork', desc:'10 minutes of Wim Hof breathing = better focus, lower cortisol, higher energy.', url:'https://wimhofmethod.com' },
+    { name:'Cold Turkey', type:'Blocker', desc:'Hardcore site blocker for PC. Blocks distracting sites on a schedule. Unbreakable.', url:'https://getcoldturkey.com' },
+    { name:'Atomic Habits', type:'Book', desc:'THE manual for building habits by James Clear. Read it. Highlight everything. Re-read in 6 months.', url:'https://jamesclear.com/atomic-habits' },
+  ]}
+];
+
+const ACHIEVEMENTS_DEF = [
+  { id:'first_blood', icon:'🏆', name:'First Blood', desc:'Complete your first quest', check: d => d.stats.totalQuestsDone >= 1 },
+  { id:'on_a_roll', icon:'⚡', name:'On a Roll', desc:'Complete 10 quests total', check: d => d.stats.totalQuestsDone >= 10 },
+  { id:'quest_50', icon:'🔥', name:'Quest Machine', desc:'Complete 50 quests total', check: d => d.stats.totalQuestsDone >= 50 },
+  { id:'quest_100', icon:'💯', name:'Century', desc:'Complete 100 quests total', check: d => d.stats.totalQuestsDone >= 100 },
+  { id:'full_clear', icon:'💎', name:'Completionist', desc:'Complete all 20 quests in one day', check: d => Object.keys(d.quests[today()]||{}).filter(k=>!k.startsWith('cq_')).length >= 20 },
+  { id:'week_warrior', icon:'🔥', name:'Week Warrior', desc:'7-day streak', check: d => d.streak.best >= 7 },
+  { id:'fortnight', icon:'💪', name:'Fortnight Fighter', desc:'14-day streak', check: d => d.streak.best >= 14 },
+  { id:'month_master', icon:'🚀', name:'Month Master', desc:'30-day streak', check: d => d.streak.best >= 30 },
+  { id:'iron_mind', icon:'🌟', name:'Iron Mind', desc:'60-day streak', check: d => d.streak.best >= 60 },
+  { id:'century_legend', icon:'👑', name:'Century Legend', desc:'100-day streak', check: d => d.streak.best >= 100 },
+  { id:'xp_500', icon:'⭐', name:'Getting Started', desc:'Reach 500 XP in any category', check: d => Object.values(d.xp).some(x=>x>=500) },
+  { id:'xp_1500', icon:'💡', name:'Skill Building', desc:'Reach 1500 XP in any category', check: d => Object.values(d.xp).some(x=>x>=1500) },
+  { id:'xp_level5', icon:'🔥', name:'Level 5 Unlocked', desc:'Reach Level 5 in any category', check: d => Object.values(d.xp).some(x=>x>=7000) },
+  { id:'legend_status', icon:'👑', name:'Legend Status', desc:'Reach Level 7 in any category', check: d => Object.values(d.xp).some(x=>x>=20000) },
+  { id:'all_rounder', icon:'🌈', name:'All-Rounder', desc:'Reach Level 3 in all 4 categories', check: d => Object.values(d.xp).every(x=>x>=1500) },
+  { id:'pomo_10', icon:'🎯', name:'Focus Addict', desc:'Complete 10 Pomodoros', check: d => d.stats.totalPomodorosCompleted >= 10 },
+  { id:'code_grinder', icon:'🧠', name:'DSA Grinder', desc:'Complete 20 code quests', check: d => (d.catDone?.code||0) >= 20 },
+  { id:'gym_rat', icon:'🏋️', name:'Gym Rat', desc:'Complete 30 physique quests', check: d => (d.catDone?.phys||0) >= 30 },
+];
+
+// ══════════════════════════════════════════
+//  STORAGE HELPERS
+// ══════════════════════════════════════════
+function today() { return new Date().toISOString().slice(0,10); }
+
+function defaultData() {
+  return {
+    user: { name:'Warrior', avatar:'🔥', joinedDate: today(), goals:{ protein:160, water:3, sleep:8, focus:25 } },
+    xp: { wealth:0, code:0, phys:0, mind:0 },
+    dailyXP: {},
+    quests: {},
+    customQuests: [],
+    streak: { current:0, best:0, lastActiveDate:'', history:[] },
+    achievements: [],
+    stats: { totalAppOpens:0, totalQuestsDone:0, totalPomodorosCompleted:0 },
+    catDone: { wealth:0, code:0, phys:0, mind:0 }
+  };
+}
+
+function load() {
+  try { return JSON.parse(localStorage.getItem(KEY)) || defaultData(); }
+  catch(e) { return defaultData(); }
+}
+
+function save(d) { localStorage.setItem(KEY, JSON.stringify(d)); }
+
+// ══════════════════════════════════════════
+//  LEVEL HELPERS
+// ══════════════════════════════════════════
+function getLevel(xp) {
+  for(let i=LEVELS.length-2;i>=0;i--) if(xp>=LEVELS[i]) return i+1;
+  return 1;
+}
+function getLevelProgress(xp) {
+  const lv = getLevel(xp);
+  const start = LEVELS[lv-1], end = LEVELS[lv] === Infinity ? LEVELS[lv-1]*1.5 : LEVELS[lv];
+  return Math.min(100, Math.round(((xp - start) / (end - start)) * 100));
+}
+function getLevelName(xp) { return LEVEL_NAMES[Math.min(getLevel(xp)-1, LEVEL_NAMES.length-1)]; }
+function xpToNextLevel(xp) {
+  const lv = getLevel(xp);
+  if(LEVELS[lv] === Infinity) return 0;
+  return LEVELS[lv] - xp;
+}
+
+// ══════════════════════════════════════════
+//  STREAK LOGIC
+// ══════════════════════════════════════════
+function checkAndUpdateStreak(d) {
+  const t = today();
+  const last = d.streak.lastActiveDate;
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate()-1);
+  const yStr = yesterday.toISOString().slice(0,10);
+
+  const totalToday = Object.keys(d.quests[t]||{}).filter(k=>d.quests[t][k]).length;
+  if(totalToday >= 10) { // At least 50% done
+    if(last === yStr) {
+      d.streak.current++;
+    } else if(last !== t) {
+      d.streak.current = 1;
+    }
+    d.streak.lastActiveDate = t;
+    if(!d.streak.history.includes(t)) d.streak.history.push(t);
+    d.streak.best = Math.max(d.streak.best, d.streak.current);
+  }
+  return d;
+}
+
+function buildStreakCalendar(d) {
+  const cal = document.getElementById('streak-calendar');
+  if(!cal) return;
+  const days = ['M','T','W','T','F','S','S'];
+  const today_d = new Date();
+  cal.innerHTML = '';
+  for(let i=6;i>=0;i--) {
+    const date = new Date(today_d);
+    date.setDate(today_d.getDate()-i);
+    const dateStr = date.toISOString().slice(0,10);
+    const dayLabel = days[date.getDay() === 0 ? 6 : date.getDay()-1];
+    const isToday = i===0;
+    const isDone = d.streak.history.includes(dateStr);
+    const div = document.createElement('div');
+    div.className='streak-day';
+    const dotClass = isToday ? (isDone ? 'today done' : 'today') : (isDone ? 'done' : 'missed');
+    div.innerHTML = `<div class="streak-day-label">${dayLabel}</div><div class="streak-dot ${dotClass}">${isDone?'✓':''}</div>`;
+    cal.appendChild(div);
+  }
+}
+
+// ══════════════════════════════════════════
+//  RENDER FUNCTIONS
+// ══════════════════════════════════════════
+function renderAll() {
+  const d = load();
+  renderHeader(d);
+  renderStatCards(d);
+  renderTodayProgress(d);
+  renderQuickStats(d);
+  renderQuestList(d, 'all');
+  buildStreakCalendar(d);
+  renderAffirmation();
+  renderMindsetCards();
+  renderTools();
+  renderAchievements(d);
+  renderSettings(d);
+  updateBadge(d);
+
+  document.getElementById('streak-display').textContent = `🔥 ${d.streak.current} Day${d.streak.current!==1?'s':''}`;
+  document.getElementById('best-streak-label').textContent = `Best: ${d.streak.best}d`;
+}
+
+function renderHeader(d) {
+  const hr = new Date().getHours();
+  const greet = hr<12 ? 'Good morning,' : hr<17 ? 'Good afternoon,' : 'Good evening,';
+  document.getElementById('greeting').textContent = greet;
+  document.getElementById('hero-name').textContent = d.user.name;
+  document.getElementById('sidebar-name').textContent = d.user.name;
+  document.getElementById('sidebar-avatar').textContent = d.user.avatar;
+
+  const joined = new Date(d.user.joinedDate);
+  const diff = Math.max(1, Math.floor((new Date()-joined)/(1000*60*60*24))+1);
+  document.getElementById('hero-day').textContent = `Day ${diff} of your journey`;
+
+  const todayXP = Object.values(d.dailyXP[today()]||{}).reduce((a,b)=>a+b,0);
+  document.getElementById('hero-today-xp').textContent = todayXP;
+
+  const totalXP = Object.values(d.xp).reduce((a,b)=>a+b,0);
+  const avgLevel = Math.round(Object.values(d.xp).map(getLevel).reduce((a,b)=>a+b,0)/4);
+  document.getElementById('sidebar-level').textContent = `Lv.${avgLevel} · ${totalXP} XP`;
+}
+
+function renderStatCards(d) {
+  const container = document.getElementById('stat-cards');
+  if(!container) return;
+  container.innerHTML = '';
+  const cats = ['wealth','code','phys','mind'];
+  cats.forEach(cat => {
+    const xp = d.xp[cat];
+    const lv = getLevel(xp);
+    const prog = getLevelProgress(xp);
+    const todayXp = (d.dailyXP[today()]||{})[cat]||0;
+    const m = CAT_META[cat];
+    const nextXP = xpToNextLevel(xp);
+    const card = document.createElement('div');
+    card.className = `stat-card ${cat}`;
+    card.innerHTML = `
+      <div class="stat-top">
+        <div>
+          <div class="stat-icon">${m.icon}</div>
+          <div class="stat-category">${m.label}</div>
+        </div>
+        <div class="level-badge">Lv.${lv}</div>
+      </div>
+      <div class="stat-xp" style="color:${m.color}">${xp.toLocaleString()}</div>
+      <div class="stat-today">Today: <span style="color:${m.color}">+${todayXp} XP</span></div>
+      <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${prog}%"></div></div>
+      <div class="xp-bar-label"><span>${getLevelName(xp)}</span><span>${nextXP>0?nextXP+' to next':' MAX'}</span></div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function renderTodayProgress(d) {
+  const container = document.getElementById('today-progress-rows');
+  if(!container) return;
+  const todayQ = d.quests[today()]||{};
+  const allQuests = [...QUESTS, ...d.customQuests.map(q=>({...q,id:'cq_'+q.id}))];
+
+  container.innerHTML = '';
+  ['wealth','code','phys','mind'].forEach(cat => {
+    const catQ = allQuests.filter(q=>q.cat===cat);
+    const done = catQ.filter(q=>todayQ[q.id]).length;
+    const total = catQ.length;
+    const pct = total>0 ? Math.round((done/total)*100) : 0;
+    const m = CAT_META[cat];
+    const row = document.createElement('div');
+    row.className = 'progress-row';
+    row.onclick = ()=>{ showScreen('quests'); filterQuests(cat, null); };
+    row.innerHTML = `
+      <span class="prog-icon">${m.icon}</span>
+      <span class="prog-label">${m.label}</span>
+      <div class="prog-bar-wrap">
+        <div class="xp-bar-bg"><div class="xp-bar-fill" style="width:${pct}%;background:${m.color};"></div></div>
+      </div>
+      <span class="prog-count">${done}/${total}</span>
+      ${done===total && total>0 ? '<span class="complete-check">✓</span>' : ''}
+    `;
+    container.appendChild(row);
+  });
+}
+
+function renderQuickStats(d) {
+  const totalXP = Object.values(d.xp).reduce((a,b)=>a+b,0);
+  document.getElementById('qs-total-xp').textContent = totalXP.toLocaleString();
+  document.getElementById('qs-best-streak').textContent = d.streak.best;
+  document.getElementById('qs-quests-done').textContent = d.stats.totalQuestsDone;
+  document.getElementById('qs-pomodoros').textContent = d.stats.totalPomodorosCompleted;
+  document.getElementById('info-opens').textContent = d.stats.totalAppOpens;
+  document.getElementById('info-best-streak').textContent = d.streak.best;
+  document.getElementById('info-total-xp').textContent = totalXP.toLocaleString();
+  document.getElementById('info-quests').textContent = d.stats.totalQuestsDone;
+}
+
+let currentFilter = 'all';
+function renderQuestList(d, filter) {
+  currentFilter = filter;
+  const container = document.getElementById('quest-list');
+  if(!container) return;
+  const todayQ = d.quests[today()]||{};
+  const allQuests = [...QUESTS, ...d.customQuests.map(q=>({...q,id:'cq_'+q.id}))];
+  const cats = filter==='all' ? ['wealth','code','phys','mind'] : [filter];
+
+  // Boss quest
+  const allDone = QUESTS.every(q=>todayQ[q.id]);
+  document.getElementById('boss-quest-card').style.opacity = allDone ? '0.5' : '1';
+
+  container.innerHTML = '';
+  cats.forEach(cat => {
+    const catQ = allQuests.filter(q=>q.cat===cat);
+    const done = catQ.filter(q=>todayQ[q.id]).length;
+    const m = CAT_META[cat];
+    const catXP = catQ.reduce((a,q)=>a+q.xp,0);
+
+    const section = document.createElement('div');
+    section.className = 'quest-section';
+    section.dataset.cat = cat;
+
+    let html = `
+      <div class="quest-section-header">
+        <div class="quest-section-title" style="color:${m.color}">${m.icon} ${m.label}</div>
+        <div class="quest-section-meta">${done}/${catQ.length} · +${catXP} XP total</div>
+      </div>
+    `;
+    catQ.forEach(q => {
+      const isDone = !!todayQ[q.id];
+      const isCustom = q.id.startsWith('cq_');
+      html += `
+        <div class="quest-card ${isDone?'done':''}" onclick="completeQuest('${q.id}','${cat}',${q.xp},this)">
+          <div class="quest-check">${isDone?'✓':''}</div>
+          <div class="quest-content">
+            <div class="quest-title">${q.title}${isCustom?' <span style="font-size:10px;color:var(--text3);font-family:\'JetBrains Mono\',monospace;">[custom]</span>':''}</div>
+            <div class="quest-tip">${q.tip}</div>
+          </div>
+          <div class="quest-xp">${isDone?'✓ Done':'+'+q.xp+' XP'}</div>
+          ${isCustom ? `<span onclick="event.stopPropagation();deleteCustomQuest('${q.id}')" style="font-size:14px;color:var(--text3);cursor:pointer;padding:4px;flex-shrink:0;">✕</span>` : ''}
+        </div>
+      `;
+    });
+    section.innerHTML = html;
+    container.appendChild(section);
+  });
+
+  // Date
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  document.getElementById('quest-date').textContent = new Date().toLocaleDateString('en-IN', opts);
+}
+
+function filterQuests(cat, btn) {
+  const d = load();
+  renderQuestList(d, cat);
+  document.querySelectorAll('.filter-btn').forEach(b => {
+    b.classList.remove('active','wealth','code','phys','mind');
+  });
+  const active = btn || document.querySelector(`.filter-btn[onclick*="'${cat}'"]`);
+  if(active) {
+    active.classList.add('active');
+    if(cat!=='all') active.classList.add(cat);
+  }
+}
+
+function renderAffirmation() {
+  const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(),0,0)) / 86400000);
+  const aff = AFFIRMATIONS[dayOfYear % AFFIRMATIONS.length];
+  document.getElementById('daily-affirmation').textContent = aff;
+}
+
+function renderMindsetCards() {
+  const container = document.getElementById('mindset-cards');
+  if(!container) return;
+  container.innerHTML = '';
+  MINDSET_CARDS.forEach((card, i) => {
+    const el = document.createElement('div');
+    el.className = 'mindset-card';
+    el.innerHTML = `
+      <div class="mindset-header" onclick="toggleMindset(this)">
+        <div class="mindset-header-left">
+          <div class="mindset-icon-wrap">${card.icon}</div>
+          <div>
+            <div class="mindset-title">${card.title}</div>
+            <div class="mindset-tagline">${card.tagline}</div>
+          </div>
+        </div>
+        <div class="mindset-chevron">▾</div>
+      </div>
+      <div class="mindset-body">${card.body}</div>
+    `;
+    container.appendChild(el);
+  });
+}
+
+function toggleMindset(header) {
+  const card = header.parentElement;
+  card.classList.toggle('open');
+}
+
+function renderTools() {
+  const container = document.getElementById('tools-content');
+  if(!container) return;
+  container.innerHTML = '';
+  TOOLS.forEach(cat => {
+    const m = CAT_META[cat.cat];
+    const sec = document.createElement('div');
+    sec.className = 'tools-category';
+    let html = `
+      <div class="tools-cat-header">
+        <span class="tools-cat-icon">${cat.catIcon}</span>
+        <span class="tools-cat-title" style="color:${m.color}">${m.label} Toolkit</span>
+      </div>
+      <div class="tool-grid">
+    `;
+    cat.items.forEach(tool => {
+      html += `
+        <a href="${tool.url}" target="_blank" rel="noopener" class="tool-card">
+          <div class="tool-card-top">
+            <div class="tool-name">${tool.name}</div>
+            <div class="tool-type-badge">${tool.type}</div>
+          </div>
+          <div class="tool-desc">${tool.desc}</div>
+          <div class="tool-link">↗ Visit</div>
+        </a>
+      `;
+    });
+    html += '</div>';
+    sec.innerHTML = html;
+    container.appendChild(sec);
+  });
+}
+
+function renderAchievements(d) {
+  const container = document.getElementById('achievements-content');
+  if(!container) return;
+  const earned = new Set(d.achievements);
+  let unlocked = 0;
+  ACHIEVEMENTS_DEF.forEach(a => {
+    try { if(a.check(d)) unlocked++; } catch(e){}
+  });
+  container.innerHTML = `
+    <div style="margin-bottom:20px;">
+      <div class="card2" style="display:flex;align-items:center;gap:16px;padding:16px 20px;">
+        <div style="font-size:32px;">🏆</div>
+        <div>
+          <div style="font-size:20px;font-weight:700;font-family:'Rajdhani',sans-serif;">${unlocked} / ${ACHIEVEMENTS_DEF.length} Unlocked</div>
+          <div style="font-size:12px;color:var(--text2);">Keep grinding to unlock more badges</div>
+        </div>
+      </div>
+    </div>
+    <div class="achievement-grid" id="achievement-grid"></div>
+  `;
+  const grid = document.getElementById('achievement-grid');
+  ACHIEVEMENTS_DEF.forEach(a => {
+    let isUnlocked = false;
+    try { isUnlocked = a.check(d); } catch(e){}
+    const el = document.createElement('div');
+    el.className = `achievement-card ${isUnlocked?'unlocked':'locked'}`;
+    el.innerHTML = `
+      <div class="achievement-icon">${a.icon}</div>
+      <div class="achievement-name">${a.name}</div>
+      <div class="achievement-desc">${a.desc}</div>
+      ${isUnlocked?'<div style="font-size:10px;color:var(--gold);margin-top:6px;font-family:\'JetBrains Mono\',monospace;">UNLOCKED ✓</div>':''}
+    `;
+    grid.appendChild(el);
+  });
+}
+
+function renderSettings(d) {
+  const nameInput = document.getElementById('name-input');
+  if(nameInput) nameInput.value = d.user.name;
+  const fields = ['protein','water','sleep','focus'];
+  fields.forEach(f => {
+    const el = document.getElementById('goal-'+f);
+    if(el) el.value = d.user.goals[f];
+  });
+}
+
+// ══════════════════════════════════════════
+//  QUEST COMPLETION
+// ══════════════════════════════════════════
+function completeQuest(qid, cat, xpAmt, el) {
+  let d = load();
+  if(!d.quests[today()]) d.quests[today()]={};
+  if(d.quests[today()][qid]) return; // already done
+
+  d.quests[today()][qid] = true;
+  d.xp[cat] = (d.xp[cat]||0) + xpAmt;
+  if(!d.dailyXP[today()]) d.dailyXP[today()]={};
+  d.dailyXP[today()][cat] = (d.dailyXP[today()][cat]||0) + xpAmt;
+  d.stats.totalQuestsDone++;
+  if(!d.catDone) d.catDone={wealth:0,code:0,phys:0,mind:0};
+  d.catDone[cat] = (d.catDone[cat]||0)+1;
+
+  const prevLevel = getLevel(d.xp[cat]-xpAmt);
+  const newLevel = getLevel(d.xp[cat]);
+
+  d = checkAndUpdateStreak(d);
+
+  // Check boss quest
+  const allBaseQ = QUESTS.every(q=>d.quests[today()][q.id]);
+  if(allBaseQ && !d.quests[today()]['_boss_done']) {
+    d.quests[today()]['_boss_done'] = true;
+    d.xp[cat] += 100;
+    d.dailyXP[today()][cat] = (d.dailyXP[today()][cat]||0)+100;
+    showToast('⭐ BOSS QUEST COMPLETE! +100 Bonus XP!');
+  }
+
+  save(d);
+  checkAchievements(d);
+
+  // UI update
+  if(el) {
+    el.classList.add('done');
+    el.querySelector('.quest-check').innerHTML = '✓';
+    el.querySelector('.quest-xp').innerHTML = '✓ Done';
+  }
+
+  // XP float
+  if(el) {
+    const rect = el.getBoundingClientRect();
+    const floater = document.createElement('div');
+    floater.className = 'xp-float';
+    floater.textContent = '+'+xpAmt+' XP';
+    floater.style.left = rect.left + rect.width/2 + 'px';
+    floater.style.top = rect.top + 'px';
+    document.body.appendChild(floater);
+    setTimeout(()=>floater.remove(), 1200);
+  }
+
+  showToast(`✓ +${xpAmt} XP earned! ${CAT_META[cat].icon} ${CAT_META[cat].label} grows.`);
+
+  if(newLevel > prevLevel) {
+    setTimeout(()=>showLevelUp(CAT_META[cat].label, newLevel), 400);
+  }
+
+  // Check category complete
+  const allQuests = [...QUESTS, ...d.customQuests.map(q=>({...q,id:'cq_'+q.id}))];
+  const catQ = allQuests.filter(q=>q.cat===cat);
+  const doneCount = catQ.filter(q=>d.quests[today()][q.id]).length;
+  if(doneCount === catQ.length) {
+    setTimeout(()=>showToast(`${CAT_META[cat].icon} All ${CAT_META[cat].label} quests done! 🎉`), 800);
+  }
+
+  // Re-render overview elements
+  renderHeader(d);
+  renderStatCards(d);
+  renderTodayProgress(d);
+  renderQuickStats(d);
+  updateBadge(d);
+}
+
+function updateBadge(d) {
+  const todayQ = d.quests[today()]||{};
+  const allQ = [...QUESTS, ...d.customQuests.map(q=>({...q,id:'cq_'+q.id}))];
+  const remaining = allQ.filter(q=>!todayQ[q.id]).length;
+  const badge = document.getElementById('quests-remaining-badge');
+  if(badge) badge.textContent = remaining;
+}
+
+function checkAchievements(d) {
+  const earned = new Set(d.achievements||[]);
+  let newlyEarned = [];
+  ACHIEVEMENTS_DEF.forEach(a => {
+    if(!earned.has(a.id)) {
+      try { if(a.check(d)) { d.achievements.push(a.id); newlyEarned.push(a); } } catch(e){}
+    }
+  });
+  if(newlyEarned.length > 0) {
+    save(d);
+    newlyEarned.forEach((a,i) => {
+      setTimeout(()=>showToast(`🏆 Achievement Unlocked: ${a.name}!`), i*600);
+    });
+  }
+}
+
+function deleteCustomQuest(id) {
+  if(!confirm('Delete this custom quest?')) return;
+  const rawId = id.replace('cq_','');
+  let d = load();
+  d.customQuests = d.customQuests.filter(q=>q.id!==rawId);
+  save(d);
+  renderQuestList(d, currentFilter);
+  showToast('Quest removed.');
+}
+
+// ══════════════════════════════════════════
+//  ADD CUSTOM QUEST
+// ══════════════════════════════════════════
+function openAddQuest() { document.getElementById('add-quest-modal').style.display='block'; }
+function closeAddQuest() { document.getElementById('add-quest-modal').style.display='none'; }
+function addCustomQuest() {
+  const title = document.getElementById('cq-title').value.trim();
+  const cat = document.getElementById('cq-cat').value;
+  const xp = parseInt(document.getElementById('cq-xp').value);
+  const tip = document.getElementById('cq-tip').value.trim();
+  if(!title) { alert('Quest name is required.'); return; }
+  let d = load();
+  const id = 'cust_'+Date.now();
+  d.customQuests.push({ id, cat, title, xp, tip: tip||'Your custom quest.' });
+  save(d);
+  closeAddQuest();
+  document.getElementById('cq-title').value='';
+  document.getElementById('cq-tip').value='';
+  renderQuestList(d, currentFilter);
+  renderTodayProgress(d);
+  updateBadge(d);
+  showToast('✓ Custom quest added!');
+}
+
+// ══════════════════════════════════════════
+//  POMODORO
+// ══════════════════════════════════════════
+let pomoInterval = null, pomoRunning = false, pomoSeconds = 0, pomoTotal = 0;
+function openPomodoro() {
+  const d = load();
+  pomoTotal = (d.user.goals.focus||25)*60;
+  pomoSeconds = pomoTotal;
+  updatePomoDisplay();
+  document.getElementById('pomo-status').textContent='Ready to lock in?';
+  document.getElementById('pomo-start-btn').textContent='▶ Start';
+  document.getElementById('pomo-modal').style.display='block';
+}
+function closePomodoro() {
+  clearInterval(pomoInterval);
+  pomoRunning=false;
+  document.getElementById('pomo-modal').style.display='none';
+}
+function togglePomodoro() {
+  if(!pomoRunning) {
+    pomoRunning=true;
+    document.getElementById('pomo-start-btn').textContent='⏸ Pause';
+    document.getElementById('pomo-status').textContent='🔒 Locked in. Stay focused.';
+    pomoInterval=setInterval(()=>{
+      pomoSeconds--;
+      updatePomoDisplay();
+      if(pomoSeconds<=0) {
+        clearInterval(pomoInterval);
+        pomoRunning=false;
+        document.getElementById('pomo-status').textContent='✅ Session complete!';
+        document.getElementById('pomo-start-btn').textContent='▶ Again';
+        let d=load();
+        d.stats.totalPomodorosCompleted=(d.stats.totalPomodorosCompleted||0)+1;
+        d.xp.mind=(d.xp.mind||0)+5;
+        if(!d.dailyXP[today()]) d.dailyXP[today()]={};
+        d.dailyXP[today()].mind=(d.dailyXP[today()].mind||0)+5;
+        save(d);
+        checkAchievements(d);
+        renderQuickStats(d);
+        showToast('🎯 Pomodoro complete! +5 Mind XP');
+        pomoSeconds=pomoTotal;
+        updatePomoDisplay();
+      }
+    },1000);
+  } else {
+    clearInterval(pomoInterval);
+    pomoRunning=false;
+    document.getElementById('pomo-start-btn').textContent='▶ Resume';
+    document.getElementById('pomo-status').textContent='⏸ Paused.';
+  }
+}
+function updatePomoDisplay() {
+  const m=Math.floor(pomoSeconds/60), s=pomoSeconds%60;
+  document.getElementById('pomo-display').textContent=`${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════
+//  SETTINGS ACTIONS
+// ══════════════════════════════════════════
+function saveName() {
+  const name = document.getElementById('name-input').value.trim()||'Warrior';
+  let d=load(); d.user.name=name; save(d);
+  renderHeader(d); showToast('✓ Name saved!');
+}
+function setAvatar(emoji) {
+  let d=load(); d.user.avatar=emoji; save(d);
+  document.getElementById('sidebar-avatar').textContent=emoji;
+  showToast('Avatar updated! '+emoji);
+}
+function saveGoals() {
+  let d=load();
+  d.user.goals.protein=parseInt(document.getElementById('goal-protein').value)||160;
+  d.user.goals.water=parseFloat(document.getElementById('goal-water').value)||3;
+  d.user.goals.sleep=parseInt(document.getElementById('goal-sleep').value)||8;
+  d.user.goals.focus=parseInt(document.getElementById('goal-focus').value)||25;
+  save(d); showToast('✓ Goals saved!');
+}
+function exportData() {
+  const d=load();
+  const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`levelup_backup_${today()}.json`;
+  a.click(); showToast('📤 Data exported!');
+}
+function importData(event) {
+  const file=event.target.files[0];
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try {
+      const data=JSON.parse(e.target.result);
+      save(data); renderAll(); showToast('📥 Data imported!');
+    } catch(err) { alert('Invalid backup file.'); }
+  };
+  reader.readAsText(file);
+}
+function resetTodayQuests() {
+  if(!confirm('Reset today\'s quests? Your XP will not be affected.')) return;
+  let d=load();
+  delete d.quests[today()];
+  save(d); renderAll(); showToast('🔄 Today\'s quests reset.');
+}
+function wipeAll() {
+  if(!confirm('⚠️ This will delete ALL your data permanently. Are you sure?')) return;
+  if(!confirm('Last chance — really wipe everything?')) return;
+  localStorage.removeItem(KEY); location.reload();
+}
+
+// ══════════════════════════════════════════
+//  TOAST
+// ══════════════════════════════════════════
+function showToast(msg) {
+  const container=document.getElementById('toast-container');
+  const toast=document.createElement('div');
+  toast.className='toast';
+  toast.textContent=msg;
+  container.appendChild(toast);
+  setTimeout(()=>toast.remove(), 3000);
+}
+
+// ══════════════════════════════════════════
+//  LEVEL UP OVERLAY
+// ══════════════════════════════════════════
+function showLevelUp(cat, level) {
+  const overlay=document.createElement('div');
+  overlay.className='levelup-overlay';
+  overlay.innerHTML=`<div class="levelup-text">⚡ LEVEL UP!</div><div class="levelup-sub">${cat} → Level ${level} · ${LEVEL_NAMES[Math.min(level-1,LEVEL_NAMES.length-1)]}</div>`;
+  document.body.appendChild(overlay);
+  setTimeout(()=>{ overlay.classList.add('out'); setTimeout(()=>overlay.remove(),400); }, 1800);
+}
+
+// ══════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+name)?.classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(n=>n.classList.remove('active'));
+
+  const sideItems = document.querySelectorAll('.nav-item');
+  const screenOrder = ['overview','quests','mindset','tools','achievements','settings'];
+  const idx = screenOrder.indexOf(name);
+  if(idx>=0 && sideItems[idx]) sideItems[idx].classList.add('active');
+
+  const bnavOrder = ['overview','quests','mindset','tools','settings'];
+  const bidx = bnavOrder.indexOf(name);
+  const bnavItems = document.querySelectorAll('.bnav-item');
+  if(bidx>=0 && bnavItems[bidx]) bnavItems[bidx].classList.add('active');
+}
+
+// ══════════════════════════════════════════
+//  COUNTDOWN TIMER
+// ══════════════════════════════════════════
+function updateCountdown() {
+  const now=new Date();
+  const midnight=new Date(now);
+  midnight.setHours(24,0,0,0);
+  const diff=Math.floor((midnight-now)/1000);
+  const h=Math.floor(diff/3600), m=Math.floor((diff%3600)/60), s=diff%60;
+  const el=document.getElementById('reset-countdown');
+  if(el) el.textContent=`${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+function init() {
+  let d=load();
+
+  // First open / new day
+  if(!d.user) d=defaultData();
+  d.stats.totalAppOpens=(d.stats.totalAppOpens||0)+1;
+  d=checkAndUpdateStreak(d);
+  save(d);
+
+  renderAll();
+  setInterval(updateCountdown, 1000);
+  updateCountdown();
+
+  // Check new achievements on load
+  checkAchievements(d);
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
