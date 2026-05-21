@@ -1271,29 +1271,29 @@ const CAT_META = {
 
 const QUESTS = [
   // Wealth
-  { id:'w1', cat:'wealth', title:'Work on a freelance/side project for 1hr', tip:'One hour of side income work = ₹10k+ extra/month in a year', xp:20 },
+  { id:'w1', cat:'wealth', title:'Listen to a financial podcast or audiobook with notes', tip:'One hour of financial education = 1000x more than 1 hour of financial advice', xp:20 },
   { id:'w2', cat:'wealth', title:'Track all income and expenses for today', tip:"You can't manage what you don't measure", xp:10 },
-  { id:'w3', cat:'wealth', title:'Learn one financial concept today', tip:'Zerodha Varsity, Ankur Warikoo YouTube, or any finance book', xp:15 },
-  { id:'w4', cat:'wealth', title:'Reach out to 1 potential client or collaborator', tip:'One cold DM a day = 365 new connections a year', xp:25 },
+  { id:'w3', cat:'wealth', title:'Learn one financial concept today', tip:'Zerodha Varsity, Ankur Warikoo YouTube, The knowledge project by farnam street or any finance book', xp:15 },
+  { id:'w4', cat:'wealth', title:'Reach out to 1 stranger today (only when you are outside of your home) or just chat with strangers', tip:'One cold DM a day = 365 new connections a year', xp:25 },
   { id:'w5', cat:'wealth', title:'Save a fixed amount today — any amount', tip:'Pay yourself first. Then spend the rest.', xp:10 },
   // Code
-  { id:'c1', cat:'code', title:'Solve 1–2 DSA problems on LeetCode/NeetCode', tip:'Easy → Medium → Hard. Don\'t skip the fundamentals.', xp:25 },
-  { id:'c2', cat:'code', title:'Code on a personal project for 45 minutes', tip:'Consistent output beats occasional genius. Ship something.', xp:20 },
-  { id:'c3', cat:'code', title:'Watch or read 1 educational coding resource', tip:'Traversy Media, CS50, Theo, The Primeagen on YouTube', xp:10 },
-  { id:'c4', cat:'code', title:'Write clean, commented code — review yesterday\'s work', tip:'Code you wrote 24hrs ago is someone else\'s code. Read it.', xp:15 },
+  { id:'c1', cat:'code', title:'Solve 1–2 DSA problems on LeetCode/NeetCode/GFG (basically any c++ foundational problem)', tip:'Easy → Medium → Hard. Don\'t skip the fundamentals.', xp:25 },
+  { id:'c2', cat:'code', title:'Code on a personal project for 45 minutes or even research about it atleast', tip:'Consistent output beats occasional genius. Ship something.', xp:20 },
+  { id:'c3', cat:'code', title:'Minimum of 5 DSA Lectures with notes and code run (even dry run)', tip:'DSA with Striver, DSA by GFG (articles),Traversy Media, CS50, Theo, The Primeagen on YouTube', xp:10 },
+  { id:'c4', cat:'code', title:'Revise the yesterday\'s works — review yesterday\'s work', tip:'Code you wrote 24hrs ago is someone else\'s code. Read it.', xp:15 },
   { id:'c5', cat:'code', title:'Push at least 1 commit to GitHub today', tip:'Your GitHub graph is your public proof of work.', xp:10 },
   // Physique
-  { id:'p1', cat:'phys', title:'Complete today\'s workout — no skipping', tip:"Show up even on the days you don't feel like it. Especially those.", xp:25 },
-  { id:'p2', cat:'phys', title:'Hit your daily protein goal', tip:'0.8–1g per lb of bodyweight. Muscle is built in the kitchen too.', xp:15 },
+  { id:'p1', cat:'phys', title:'Complete today\'s workout — no skipping, Minimum 2800 calories to take', tip:"Show up even on the days you don't feel like it. Especially those.", xp:25 },
+  { id:'p2', cat:'phys', title:'Hit your daily protein goal (60gm of protein), Take creatine supplement regularly', tip:'0.8–1g per lb of bodyweight. Muscle is built in the kitchen too.', xp:15 },
   { id:'p3', cat:'phys', title:'Drink at least 3 liters of water today', tip:'Dehydration kills focus and strength. Simple fix.', xp:10 },
   { id:'p4', cat:'phys', title:'Sleep 7–8 hours tonight — no compromise', tip:'Sleep is the most anabolic thing you can do. It\'s free.', xp:20 },
   { id:'p5', cat:'phys', title:'Take a 10-min walk or do mobility/stretching', tip:'Active recovery is recovery. Don\'t skip rest days.', xp:10 },
   // Mind
   { id:'m1', cat:'mind', title:'Do 25 minutes of deep, distraction-free work', tip:'Phone in another room. No notifications. Just you and the work.', xp:15 },
-  { id:'m2', cat:'mind', title:'Read 10 pages of a non-fiction book', tip:'Atomic Habits, Deep Work, The Almanack of Naval, Zero to One', xp:15 },
+  { id:'m2', cat:'mind', title:'Read 10 pages of a non-fiction book(even finance book also works fine)', tip:'Atomic Habits, Deep Work, The Almanack of Naval, Zero to One', xp:15 },
   { id:'m3', cat:'mind', title:'Write in your journal: wins, skips, tomorrow\'s plan', tip:'5 minutes of reflection compresses a week of learning.', xp:10 },
   { id:'m4', cat:'mind', title:'Meditate or do breathwork for 10 minutes', tip:'Wim Hof method, box breathing, or just sit quietly.', xp:10 },
-  { id:'m5', cat:'mind', title:'Learn something completely new for 20 minutes', tip:'Curiosity is the engine. Feed it daily.', xp:10 },
+  { id:'m5', cat:'mind', title:'Learn something completely new for 20 minutes(a new exercise or just a new hand gesture or just a new research topic on chatGPT)', tip:'Curiosity is the engine. Feed it daily.', xp:10 },
 ];
 
 const AFFIRMATIONS = [
@@ -1349,13 +1349,13 @@ const MINDSET_CARDS = [
 <p>One miss is a slip. Two misses is the start of a habit. Three misses and you're a different person. When you miss, don't punish yourself. Just say: "Okay. Tomorrow, no excuses." And mean it.</p>`
   },
   {
-    icon: '📈', title: 'Embrace the Suck Phase', tagline: 'Confusion → Frustration → Breakthrough. Don\'t quit at step 2.',
+    icon: '📈', title: 'Embrace the Suck Phase, Just focus on yourself and prioritize yourself', tagline: 'Confusion → Frustration → Breakthrough. Don\'t quit at step 2.',
     body: `<p>Every skill follows the same learning curve: <strong>Confusion → Frustration → Breakthrough → Plateau → Repeat.</strong></p>
 <p>Most people quit at Frustration. That's exactly where the growth lives. The people who succeed are not smarter or more talented. <strong>They just refused to quit during Phase 2.</strong></p>
 <p>Next time you feel frustrated at a hard LeetCode problem, a failed lift, or a client rejection — recognize it. You are in Phase 2. The breakthrough is close.</p>`
   },
   {
-    icon: '🏆', title: 'Compete With Yesterday-You', tagline: 'You are the only benchmark that matters.',
+    icon: '🏆', title: 'Compete With Yesterday-You, Sir jhukhaa aur kaam karo', tagline: 'You are the only benchmark that matters.',
     body: `<p>Comparison with others is a trap. Someone will always be richer, fitter, smarter, and further ahead. <strong>Your only competitor is the version of you from 24 hours ago.</strong></p>
 <p>Did you solve a problem you couldn't solve yesterday? Win. Did you lift a weight you couldn't lift last week? Win. Did you save money you would have spent last month? Win.</p>
 <p>James Clear's math: improve 1% every day for a year. <strong>1.01^365 = 37.78.</strong> You will be 37x better in one year. That's not inspiration. That's compound interest applied to human beings.</p>`
